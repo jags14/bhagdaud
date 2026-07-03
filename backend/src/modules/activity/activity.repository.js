@@ -23,8 +23,35 @@ const getActivitiesByUserId = async (userId, offset, limit) => {
     );
     return result.rows;
 }
+const getActivityById = async (activityId) => {
+    const result = await pool.query(
+        `SELECT * FROM activities WHERE id = $1`,
+        [activityId]
+    );
+    return result.rows[0];
+}
+
+const updateActivity = async (activityId, endedAt, durationSeconds, distance, pace, status) => {
+    const sql = `
+    UPDATE activities
+    SET 
+        ended_at = $1,
+        duration_seconds = $2,
+        distance_meters = $3,
+        average_pace = $4,
+        status = $5
+    WHERE id = $6
+    RETURNING *;
+    `;
+    const values = [endedAt, durationSeconds, distance, pace, status, activityId];
+
+    const result = await pool.query(sql, values);
+    return result.rows[0];
+}
 
 module.exports = {
     createActivity,
-    getActivitiesByUserId
+    getActivitiesByUserId,
+    getActivityById,
+    updateActivity
 }

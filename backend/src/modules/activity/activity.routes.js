@@ -6,5 +6,6 @@ const authMiddleware = require('../../shared/middleware/authMiddleware');
 
 router.get('/', authMiddleware, asyncHandler(activityController.getMyActivities));
 router.post('/', authMiddleware, asyncHandler(activityController.createActivity));
+router.post('/:activityId/stop');
 
 module.exports = router;
