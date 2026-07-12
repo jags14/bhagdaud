@@ -23,15 +23,15 @@ const getActivitiesByUserId = async (userId, offset, limit) => {
     );
     return result.rows;
 }
-const getActivityById = async (activityId) => {
+const getActivityById = async (activityId, userId) => {
     const result = await pool.query(
-        `SELECT * FROM activities WHERE id = $1`,
-        [activityId]
+        `SELECT * FROM activities WHERE id = $1 AND user_id = $2`,
+        [activityId, userId]
     );
     return result.rows[0];
 }
 
-const updateActivity = async (activityId, endedAt, durationSeconds, distance, pace, status) => {
+const updateActivity = async ({activityId, endedAt, durationSeconds, totalDistance, averagePace, status}) => {
     const sql = `
     UPDATE activities
     SET 
@@ -43,7 +43,7 @@ const updateActivity = async (activityId, endedAt, durationSeconds, distance, pa
     WHERE id = $6
     RETURNING *;
     `;
-    const values = [endedAt, durationSeconds, distance, pace, status, activityId];
+    const values = [endedAt, durationSeconds, totalDistance, averagePace, status, activityId];
 
     const result = await pool.query(sql, values);
     return result.rows[0];

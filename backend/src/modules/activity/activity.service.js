@@ -24,12 +24,25 @@ const createActivity = async ({userId, activityType, title, startedAt}) => {
     return activity;
 }
 
-const stopActivity = async (activityId, activityEndedAt) => {
+const stopActivity = async ({activityId, userId, endedAt}) => {
     const routePoints = await routeRepository.getRoutePoints(activityId);
-    const activity = await activityRepository.getActivityById(activityId);
-    const activityDurationSeconds = (activityEndedAt - activity.started_at)/1000;
-    const {distance, pace} = analyticsService.calculateMetrics(routePoints, activityDurationMilliSeconds);
-    return activityRepository.updateActivity(activityId, activityEndedAt, activityDurationSeconds, distance, pace, 'COMPLETED');
+    const activity = await activityRepository.getActivityById(activityId, userId);
+    console.log(activity.started_at);
+    if(!activity){
+        throw new AppError('Activity Not Found', 404);
+    }
+    const durationSeconds = Math.round((endedAt - activity.started_at)/1000);
+    console.log(durationSeconds);
+    const {totalDistance, averagePace} = await analyticsService.calculateMetrics(routePoints, durationSeconds);
+    console.log(`total distance run: `, totalDistance);
+    return activityRepository.updateActivity({
+        activityId,
+        endedAt,
+        durationSeconds,
+        totalDistance,
+        averagePace,
+        status: 'COMPLETED'
+    });
 
 }
 module.exports = {

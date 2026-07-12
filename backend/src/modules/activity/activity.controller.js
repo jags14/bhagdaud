@@ -32,8 +32,12 @@ const getMyActivities = async (req, res) => {
 
 const stopActivity = async (req, res) => {
     const activityId = req.params.activityId;
-    const activityEndedAt = new Date();
-    const completedActivity = await activityService.stopActivity(activityId, activityEndedAt);
+    const endedAt = new Date();
+    const completedActivity = await activityService.stopActivity({
+        activityId: activityId,
+        userId: req.user.id,
+        endedAt: endedAt
+    });
     
     res.status(200).json({
         message: 'Activity Completed',
