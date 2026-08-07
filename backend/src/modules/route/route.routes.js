@@ -6,5 +6,5 @@ const asyncHandler = require('../../shared/utils/asyncHandler');
 
 router.get('/:activityId', authMiddleware, asyncHandler(routePointsController.fetchRoutePoint));
 router.post('/:activityId', authMiddleware, asyncHandler(routePointsController.addRoutePoint));
-
+// router.post('/:activityId/stop', authMiddleware)
 module.exports = router;

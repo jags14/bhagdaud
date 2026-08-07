@@ -30,7 +30,23 @@ const getMyActivities = async (req, res) => {
     });
 }
 
+const stopActivity = async (req, res) => {
+    const activityId = req.params.activityId;
+    const endedAt = new Date();
+    const completedActivity = await activityService.stopActivity({
+        activityId: activityId,
+        userId: req.user.id,
+        endedAt: endedAt
+    });
+    
+    res.status(200).json({
+        message: 'Activity Completed',
+        data: completedActivity
+    });
+}
+
 module.exports = {
     createActivity,
-    getMyActivities
+    getMyActivities,
+    stopActivity
 };
