@@ -83,14 +83,16 @@ bhagdaud/
 * Record GPS Route Points
 * Retrieve Route Points
 * User Ownership Validation
+* Distance calculation using GPS coordinates
+* Activity completion workflow
+* Pace and duration analytics
 
 ---
 
 ## 🚧 Currently Working On
+* Dashboard APIs - Recent Activities, Weekly summary, Weekly Graph
+* 
 
-* Distance calculation using GPS coordinates
-* Activity completion workflow
-* Pace and duration analytics
 
 ---
 
