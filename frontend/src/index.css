@@ -1,0 +1,83 @@
+:root {
+  --color-bg: #0b0f14;
+  --color-surface: #121820;
+  --color-surface-elevated: #1a2330;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-text: #f4f7fb;
+  --color-text-muted: #8b9bb0;
+  --color-primary: #ff6b35;
+  --color-primary-hover: #ff8555;
+  --color-primary-glow: rgba(255, 107, 53, 0.35);
+  --color-accent: #2dd4bf;
+  --color-error-bg: rgba(239, 68, 68, 0.12);
+  --color-error-text: #fca5a5;
+  --color-success-bg: rgba(45, 212, 191, 0.12);
+  --color-success-text: #5eead4;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-card: 0 24px 64px rgba(0, 0, 0, 0.45);
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Outfit', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-text);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input::placeholder {
+  color: var(--color-text-muted);
+}
+
+input:focus {
+  outline: none;
+  border-color: rgba(255, 107, 53, 0.55);
+  box-shadow: 0 0 0 3px var(--color-primary-glow);
+}

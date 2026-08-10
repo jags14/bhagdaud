@@ -49,9 +49,41 @@ const updateActivity = async ({activityId, endedAt, durationSeconds, totalDistan
     return result.rows[0];
 }
 
+const patchActivity = async ({activityId, userId, title, activityType, visibility}) => {
+    const fields = [];
+    const values = [];
+    let paramIndex = 1;
+
+    if (title !== undefined) {
+        fields.push(`title = $${paramIndex++}`);
+        values.push(title);
+    }
+    if (activityType !== undefined) {
+        fields.push(`activity_type = $${paramIndex++}`);
+        values.push(activityType);
+    }
+    if (visibility !== undefined) {
+
+        fields.push(`visibility = $${paramIndex++}`);
+        values.push(visibility);
+    }
+
+    values.push(activityId, userId);
+    const sql = `
+        UPDATE activities
+        SET ${fields.join(', ')}
+        WHERE id = $${paramIndex++} AND user_id = $${paramIndex}
+        RETURNING *;
+    `;
+
+    const result = await pool.query(sql, values);
+    return result.rows[0];
+}
+
 module.exports = {
     createActivity,
     getActivitiesByUserId,
     getActivityById,
-    updateActivity
+    updateActivity,
+    patchActivity
 }
