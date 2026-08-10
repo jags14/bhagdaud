@@ -1,0 +1,1 @@
+module.exports = ['walk', 'run', 'cycling', 'hiking'];

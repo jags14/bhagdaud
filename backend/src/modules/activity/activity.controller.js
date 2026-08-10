@@ -6,8 +6,7 @@ const createActivity = async (req, res) => {
     const activity = await activityService.createActivity({
         userId: req.user.id,
         activityType: req.body.activityType, 
-        title: req.body.title, 
-        startedAt: new Date()
+        title: req.body.title
     });
     
     res.status(201).json({
@@ -30,13 +29,40 @@ const getMyActivities = async (req, res) => {
     });
 }
 
+const getActivityById = async (req, res) => {
+    let activityId = req.params.activityId;
+    const result = await activityService.getActivityById({
+        activityId: activityId,
+        userId: req.user.id
+    });
+    return res.status(200).json({
+        data: result
+    });
+}
+
+const updateActivity = async (req, res) => {
+    const activityId = req.params.activityId;
+    const {title, activityType, visibility} = req.body;
+
+    const activity = await activityService.updateActivity({
+        activityId,
+        userId: req.user.id,
+        title,
+        activityType,
+        visibility
+    });
+
+    res.status(200).json({
+        message: 'Activity updated',
+        data: activity
+    });
+}
+
 const stopActivity = async (req, res) => {
     const activityId = req.params.activityId;
-    const endedAt = new Date();
     const completedActivity = await activityService.stopActivity({
         activityId: activityId,
-        userId: req.user.id,
-        endedAt: endedAt
+        userId: req.user.id
     });
     
     res.status(200).json({
@@ -48,5 +74,7 @@ const stopActivity = async (req, res) => {
 module.exports = {
     createActivity,
     getMyActivities,
+    getActivityById,
+    updateActivity,
     stopActivity
 };
