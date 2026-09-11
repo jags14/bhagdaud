@@ -1,0 +1,34 @@
+{
+  "hash": "4f37d5b7",
+  "configHash": "b9c82d7c",
+  "lockfileHash": "054c0ee0",
+  "browserHash": "339fb71a",
+  "optimized": {
+    "react": {
+      "src": "../../node_modules/react/index.js",
+      "file": "react.js",
+      "fileHash": "13544d2f",
+      "needsInterop": true
+    },
+    "react-dom/client": {
+      "src": "../../node_modules/react-dom/client.js",
+      "file": "react-dom_client.js",
+      "fileHash": "ee769f26",
+      "needsInterop": true
+    },
+    "react-router-dom": {
+      "src": "../../node_modules/react-router-dom/dist/index.mjs",
+      "file": "react-router-dom.js",
+      "fileHash": "ddcb16f3",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-CWANOBVM": {
+      "file": "chunk-CWANOBVM.js"
+    },
+    "chunk-KWUQWS3S": {
+      "file": "chunk-KWUQWS3S.js"
+    }
+  }
+}

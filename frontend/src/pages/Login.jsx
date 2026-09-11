@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Login() {
@@ -66,10 +67,14 @@ export default function Login() {
         </div>
 
         <div className="form-field">
-          <label htmlFor="password">Password</label>
-          <input
+          <div className="form-field__label-row">
+            <label htmlFor="password">Password</label>
+            <Link to="/forgot-password" className="form-field__link">
+              Forgot password?
+            </Link>
+          </div>
+          <PasswordInput
             id="password"
-            type="password"
             name="password"
             autoComplete="current-password"
             placeholder="Your password"

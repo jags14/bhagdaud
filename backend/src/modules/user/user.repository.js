@@ -29,8 +29,22 @@ const createUser = async (username, email, password) => {
 
 }
 
+const updateUserPassword = async (client, {userId, newPasswordHash}) => {
+    const result = await client.query(
+        `
+        UPDATE users
+        SET password = $1
+        WHERE id = $2
+        RETURNING id, email
+        `,
+        [newPasswordHash, userId]
+    );
+    return result.rows[0];
+}
+
 module.exports = {
     findUserByEmail,
     findUserById,
-    createUser
+    createUser,
+    updateUserPassword
 }

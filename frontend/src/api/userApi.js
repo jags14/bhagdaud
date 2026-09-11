@@ -32,3 +32,21 @@ export async function getMe(token) {
   });
   return parseResponse(response);
 }
+
+export async function forgotPassword({ email }) {
+  const response = await fetch(`${USERS_BASE}/forgot-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  return parseResponse(response);
+}
+
+export async function resetPassword({ token, newPassword }) {
+  const response = await fetch(`${USERS_BASE}/reset-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token, newPassword }),
+  });
+  return parseResponse(response);
+}
