@@ -33,8 +33,27 @@ const login = async (req, res) => {
     });
 };
 
+const forgotPassword = async (req, res) => {
+    const { email } = req.body;
+    const result = await userService.forgotPassword(email);
+    res.status(200).json({
+        message: 'Password reset link is sent to the registered email'
+    });
+}
+
+const resetPassword = async (req, res) => {
+    
+    const {token, newPassword} = req.body;
+    const result = await userService.resetPassword(token, newPassword);
+    res.status(200).json({
+        result
+    });
+
+}
 module.exports = {
     getMe,
     signup,
-    login
+    login,
+    forgotPassword,
+    resetPassword
 }

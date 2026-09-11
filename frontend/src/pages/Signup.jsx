@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Signup() {
@@ -96,9 +97,8 @@ export default function Signup() {
 
         <div className="form-field">
           <label htmlFor="password">Password</label>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
             name="password"
             autoComplete="new-password"
             placeholder="At least 6 characters"
@@ -111,9 +111,8 @@ export default function Signup() {
 
         <div className="form-field">
           <label htmlFor="confirmPassword">Confirm password</label>
-          <input
+          <PasswordInput
             id="confirmPassword"
-            type="password"
             name="confirmPassword"
             autoComplete="new-password"
             placeholder="Repeat your password"
