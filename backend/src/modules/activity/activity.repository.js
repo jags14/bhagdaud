@@ -23,6 +23,35 @@ const getActivitiesByUserId = async (userId, offset, limit) => {
     );
     return result.rows;
 }
+
+const getActivitiesByDateRange = async (userId, startDate, endDate) => {
+    const result = await pool.query(
+        `SELECT *
+        FROM activities
+        WHERE user_id = $1
+            AND status = 'COMPLETED'
+            AND started_at >= $2
+            AND started_at < $3
+        ORDER BY started_at DESC
+        `,
+        [userId, startDate, endDate]
+    )
+    return result.rows;
+}
+
+const getRecentActivities = async (userId, limit) => {
+    const result = await pool.query(
+        `SELECT * FROM activities
+        WHERE user_id = $1
+            AND status = 'COMPLETED'
+        ORDER BY started_at DESC
+        LIMIT $2
+        `,
+        [userId, limit]
+    );
+    return result.rows;
+}
+
 const getActivityById = async (activityId, userId) => {
     const result = await pool.query(
         `SELECT * FROM activities WHERE id = $1 AND user_id = $2`,
@@ -83,6 +112,8 @@ const patchActivity = async ({activityId, userId, title, activityType, visibilit
 module.exports = {
     createActivity,
     getActivitiesByUserId,
+    getActivitiesByDateRange,
+    getRecentActivities,
     getActivityById,
     updateActivity,
     patchActivity

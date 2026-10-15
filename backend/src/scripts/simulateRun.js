@@ -14,8 +14,8 @@ async function simulateRun() {
         const userLoginResponse = await axios.post(
             'http://localhost:3000/api/users/login',
             {
-                "email": "jags@gmail.com",
-                "password": "jagpatsingh00"
+                "email": "jsingh14192@gmail.com",
+                "password": "JSINGH14192"
             }
         );
         const token = userLoginResponse.data.data.token;
@@ -53,7 +53,7 @@ async function simulateRun() {
                 }
             );
             // simulate real-time delay of 1s between points
-            await new Promise(resolve => setTimeout(resolve, 10));
+            await new Promise(resolve => setTimeout(resolve, 1300));
         };
 
         // stop activity

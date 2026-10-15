@@ -58,6 +58,20 @@ const getActivityById = async ({activityId, userId}) => {
 
 }
 
+const getActivitiesByDateRange = async (userId, startDate, endDate) => {
+    if(startDate > endDate){
+        throw new Error('Invalid dates', 400);
+    }
+    const activities = await activityRepository.getActivitiesByDateRange(userId, startDate, endDate);
+    // if activities is empty array, it is not a 404 error
+    return activities;
+   
+}
+
+const getRecentActivities = async(userId, limit = 10) => {
+    return await activityRepository.getRecentActivities(userId, limit);
+}
+
 const updateActivity = async ({activityId, userId, title, activityType, visibility}) => {
     if (title === undefined && activityType === undefined && visibility === undefined) {
         throw new AppError('No fields to update', 400);
@@ -110,6 +124,8 @@ module.exports = {
     getActivityByUserId,
     createActivity,
     getActivityById,
+    getActivitiesByDateRange,
+    getRecentActivities,
     updateActivity,
     stopActivity
 }

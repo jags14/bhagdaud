@@ -1,0 +1,18 @@
+### user login api
+POST http://localhost:3000/api/users/login HTTP/1.1
+Content-Type: application/json
+
+{
+    "email": "jsingh14192@gmail.com",
+    "password": "JSINGH14192"
+}
+
+### Dashboard APIs
+GET http://localhost:3000/api/dashboard/currentWeek HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwiZW1haWwiOiJqc2luZ2gxNDE5MkBnbWFpbC5jb20iLCJpYXQiOjE3OTAyNjQ3NDUsImV4cCI6MTc5MDM1MTE0NX0.vSDsmCcP50vYpSJJfUNldg6duMQMO9BVdk7ZGxIcRl4
+
+### dashboard feed api [recent activities]
+GET http://localhost:3000/api/dashboard/feed
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwiZW1haWwiOiJqc2luZ2gxNDE5MkBnbWFpbC5jb20iLCJpYXQiOjE3OTAyNjQ3NDUsImV4cCI6MTc5MDM1MTE0NX0.vSDsmCcP50vYpSJJfUNldg6duMQMO9BVdk7ZGxIcRl4
