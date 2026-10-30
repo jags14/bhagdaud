@@ -40,7 +40,7 @@ const getActivityById = async ({activityId, userId}) => {
     if(!activity){
         throw new AppError('Activity Not Found', 404);
     }
-    const metrics = {};
+    let metrics = {};
     if(activity.status == 'COMPLETED'){
         metrics = {
             "duration": activity.duration_seconds,
@@ -56,6 +56,20 @@ const getActivityById = async ({activityId, userId}) => {
         "route_points": routePoints
     }
 
+}
+
+const getActivitiesByDateRange = async (userId, startDate, endDate) => {
+    if(startDate > endDate){
+        throw new Error('Invalid dates', 400);
+    }
+    const activities = await activityRepository.getActivitiesByDateRange(userId, startDate, endDate);
+    // if activities is empty array, it is not a 404 error
+    return activities;
+   
+}
+
+const getRecentActivities = async(userId, limit = 10) => {
+    return await activityRepository.getRecentActivities(userId, limit);
 }
 
 const updateActivity = async ({activityId, userId, title, activityType, visibility}) => {
@@ -110,6 +124,8 @@ module.exports = {
     getActivityByUserId,
     createActivity,
     getActivityById,
+    getActivitiesByDateRange,
+    getRecentActivities,
     updateActivity,
     stopActivity
 }

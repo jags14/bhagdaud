@@ -1,0 +1,38 @@
+### user login api
+POST http://localhost:3000/api/users/login HTTP/1.1
+Content-Type: application/json
+
+{
+    "email": "jsingh14192@gmail.com",
+    "password": "JSINGH14192"
+}
+
+### refresh api ( fetch new access token )
+POST http://localhost:3000/api/users/refresh HTTP/1.1
+Content-Type: application/json
+
+{
+    "refreshToken": "fky3Gs9gLyx+zZqoJXoGDdrgf180r+o3gH1x1S8R+WA="
+}
+
+### user logout api
+POST http://localhost:3000/api/users/logout HTTP/1.1
+Content-Type: application/json
+
+{
+    "refreshToken": "23GPmh3sBqWNQ6HIa0Cygp/Uj7wnZRpTdN264u7XcSk="
+}
+
+### Get current user
+GET http://localhost:3000/api/users/me HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwiZW1haWwiOiJqc2luZ2gxNDE5MkBnbWFpbC5jb20iLCJpYXQiOjE3OTMxNzYxMjgsImV4cCI6MTc5MzE3NzAyOH0.GSs6EkgAxlZAOxeDHj7NmHfxWbWRF164oIjqDCpLy-U
+### Dashboard APIs
+GET http://localhost:3000/api/dashboard/currentWeek HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwiZW1haWwiOiJqc2luZ2gxNDE5MkBnbWFpbC5jb20iLCJpYXQiOjE3OTI1MTc5NDgsImV4cCI6MTc5MjYwNDM0OH0.2gRpiWT1uOe75xSUC-MIGqqU_-DxxqR_9-1n5Z_Yw04
+
+### dashboard feed api [recent activities]
+GET http://localhost:3000/api/dashboard/feed
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwiZW1haWwiOiJqc2luZ2gxNDE5MkBnbWFpbC5jb20iLCJpYXQiOjE3OTI1MTc5NDgsImV4cCI6MTc5MjYwNDM0OH0.2gRpiWT1uOe75xSUC-MIGqqU_-DxxqR_9-1n5Z_Yw04

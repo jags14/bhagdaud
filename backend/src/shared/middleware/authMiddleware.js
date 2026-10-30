@@ -3,6 +3,7 @@ const AppError = require('../errors/AppError');
 
 require('dotenv').config();
 const authMiddleware = async (req, res, next) => {
+    console.log(req.headers);
     const authHeader = req.headers.authorization;
     if(!authHeader || !authHeader.startsWith('Bearer')){
         return next(new AppError('Access Denied, Invalid token', 401));

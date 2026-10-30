@@ -3,6 +3,7 @@ const errorHandler = require('./shared/middleware/errorHandler');
 const userRouter = require('./modules/user/user.routes');
 const activityRouter = require('./modules/activity/activity.routes');
 const routePointsRouter = require('./modules/route/route.routes');
+const dashboardRouter = require('./modules/dashboard/dashboard.routes');
 const pool = require('./config/db');
 
 const app = express();
@@ -43,6 +44,7 @@ app.get('/health', async (req, res) => {
 app.use('/api/users', userRouter);
 app.use('/api/activities', activityRouter);
 app.use('/api/routes', routePointsRouter);
+app.use('/api/dashboard', dashboardRouter);
 
 app.use(errorHandler);
 

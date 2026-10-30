@@ -28,10 +28,35 @@ const login = async (req, res) => {
         message: "LogIn successfull",
         data: {
             token: result.token,
+            refreshToken: result.refreshToken,
             user: result.user
         }
     });
 };
+
+const logout = async (req, res) => {
+    const {refreshToken} = req.body;
+    const result = await userService.logout(refreshToken);
+
+    res.status(204).json({
+        message: "User logged out",
+        data: result
+    });
+}
+
+const refresh = async (req, res) => {
+    const userId = req.userId;
+    const refreshToken = req.body.refreshToken;
+    console.log(`inside refresh controller, userId:`, userId)
+    const {newAccessToken, newRefreshToken} = await userService.refresh(userId, refreshToken);
+    res.status(200).json({
+        message: 'Fetched access token',
+        data: {
+            accessToken: newAccessToken,
+            refreshToken: newRefreshToken
+        }
+    });
+}
 
 const forgotPassword = async (req, res) => {
     const { email } = req.body;
@@ -54,6 +79,8 @@ module.exports = {
     getMe,
     signup,
     login,
+    logout,
+    refresh,
     forgotPassword,
     resetPassword
 }
