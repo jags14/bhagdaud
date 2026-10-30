@@ -5,6 +5,7 @@ import Signup from './pages/Signup.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
 import Home from './pages/Home.jsx';
+import ActivityRecorder from './pages/ActivityRecorder.jsx';
 import './App.css';
 
 function ProtectedRoute({ children }) {
@@ -85,6 +86,14 @@ export default function App() {
         element={
           <ProtectedRoute>
             <Home />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/record/:activityId"
+        element={
+          <ProtectedRoute>
+            <ActivityRecorder />
           </ProtectedRoute>
         }
       />

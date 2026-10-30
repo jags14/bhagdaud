@@ -40,7 +40,7 @@ const getActivityById = async ({activityId, userId}) => {
     if(!activity){
         throw new AppError('Activity Not Found', 404);
     }
-    const metrics = {};
+    let metrics = {};
     if(activity.status == 'COMPLETED'){
         metrics = {
             "duration": activity.duration_seconds,
