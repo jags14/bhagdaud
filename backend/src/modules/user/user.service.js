@@ -12,14 +12,9 @@ const AppError = require('../../shared/errors/AppError');
 const pool = require('../../config/db');
 require('dotenv').config();
 
-// two temporary utility functions ( will be moved to utils later)
-// const hashRefreshToken = (token) => {
-//     return crypto.createHash('sha256').update(token).digest('hex');
-// }
-
-const issueSession = async (user) => {
+const issueSession = async (user, db = pool) => {
     
-    const token = jwt.sign(
+    const accessToken = jwt.sign(
         {id: user.id, email: user.email},
         process.env.JWT_SECRET,
         {expiresIn: process.env.JWT_EXPIRES_IN}
@@ -32,9 +27,9 @@ const issueSession = async (user) => {
     // save this refreshTokenHash in the db (users table - add a new column 'refresh_token')
     // I am saving refresh token in a dedicated refresh_tokens table (logging out from one device doesn't automatically logges out user from other devoces)
     
-    await refreshTokenRepository.createRefreshToken(user.id, refreshTokenHash, expiresAt);
+    await refreshTokenRepository.createRefreshToken(user.id, refreshTokenHash, expiresAt, db);
     return {
-        token,
+        accessToken,
         refreshToken,
         user: {
             id: user.id,

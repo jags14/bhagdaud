@@ -36,3 +36,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwiZW1haWwiO
 GET http://localhost:3000/api/dashboard/feed
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwiZW1haWwiOiJqc2luZ2gxNDE5MkBnbWFpbC5jb20iLCJpYXQiOjE3OTI1MTc5NDgsImV4cCI6MTc5MjYwNDM0OH0.2gRpiWT1uOe75xSUC-MIGqqU_-DxxqR_9-1n5Z_Yw04
+
+### google oauth apis
+GET http://localhost:3000/auth/google HTTP/1.1
+Content-Type: application/json
