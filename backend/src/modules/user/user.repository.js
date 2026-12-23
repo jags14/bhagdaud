@@ -1,15 +1,15 @@
 const pool = require('../../config/db');
 
-const findUserByEmail = async (email) => {
-    const result = await pool.query(
+const findUserByEmail = async (email, db = pool) => {
+    const result = await db.query(
         `SELECT * FROM users WHERE email = $1`,
         [email]
     );
     return result.rows[0];
 }
 
-const findUserById = async (id) => {
-    const result = await pool.query(
+const findUserById = async (id, db = pool) => {
+    const result = await db.query(
         `SELECT id, username, email, created_at
         FROM users
         WHERE id = $1`,
@@ -18,9 +18,9 @@ const findUserById = async (id) => {
     return result.rows[0];
 }
 
-const createUser = async (username, email, password) => {
+const createUser = async (username, email, password, db = pool) => {
 
-    const result = await pool.query(
+    const result = await db.query(
         `INSERT INTO users (username, email, password) 
         VALUES ($1, $2, $3)
         Returning id, username, email, created_at`,

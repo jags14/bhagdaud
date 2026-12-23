@@ -4,6 +4,9 @@ const userRouter = require('./modules/user/user.routes');
 const activityRouter = require('./modules/activity/activity.routes');
 const routePointsRouter = require('./modules/route/route.routes');
 const dashboardRouter = require('./modules/dashboard/dashboard.routes');
+const oauthRouter = require('./modules/oauth/oauth.routes');
+const session = require('express-session');
+const PgSession = require('connect-pg-simple')(session);
 const pool = require('./config/db');
 
 const app = express();
@@ -19,6 +22,28 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json());
+
+app.use(
+    session({
+        store: new PgSession({
+            pool,
+            tableName: 'user_sessions',
+            createTableIfMissing: true
+        }),
+        name: 'bhagdaud.sid',
+        secret: process.env.SESSION_SECRET,
+
+        resave: false,
+        saveUninitialized: false,
+
+        cookie: {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            maxAge: 10*60*1000
+        }
+    })
+);
 
 app.get('/health', async (req, res) => {
     try {
@@ -45,6 +70,7 @@ app.use('/api/users', userRouter);
 app.use('/api/activities', activityRouter);
 app.use('/api/routes', routePointsRouter);
 app.use('/api/dashboard', dashboardRouter);
+app.use('/auth', oauthRouter);
 
 app.use(errorHandler);
 

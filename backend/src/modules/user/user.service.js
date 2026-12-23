@@ -12,10 +12,33 @@ const AppError = require('../../shared/errors/AppError');
 const pool = require('../../config/db');
 require('dotenv').config();
 
-// two temporary utility functions ( will be moved to utils later)
-// const hashRefreshToken = (token) => {
-//     return crypto.createHash('sha256').update(token).digest('hex');
-// }
+const issueSession = async (user, db = pool) => {
+    
+    const accessToken = jwt.sign(
+        {id: user.id, email: user.email},
+        process.env.JWT_SECRET,
+        {expiresIn: process.env.JWT_EXPIRES_IN}
+    );
+    
+    const refreshToken = crypto.randomBytes(32).toString('base64');
+    const refreshTokenHash = hashRefreshToken(refreshToken);
+    const expiresAt = new Date(Date.now() + ms(process.env.REFRESH_TOKEN_EXPIRES_IN));
+
+    // save this refreshTokenHash in the db (users table - add a new column 'refresh_token')
+    // I am saving refresh token in a dedicated refresh_tokens table (logging out from one device doesn't automatically logges out user from other devoces)
+    
+    await refreshTokenRepository.createRefreshToken(user.id, refreshTokenHash, expiresAt, db);
+    return {
+        accessToken,
+        refreshToken,
+        user: {
+            id: user.id,
+            username: user.username,
+            email: user.email
+        }
+    }
+
+}
 
 const getCurrentUser = async (userId) => {
     const user = await userRepo.findUserById(userId);
@@ -47,38 +70,20 @@ const signUpUser = async (username, email, password) => {
 }
 
 const loginUser = async (email, password) => {
-
+    
     const user = await userRepo.findUserByEmail(email);
-    if(!user){
-        throw new AppError('Invalid or Missing Fields', 400);
-    }
-    const isValid = await bcrypt.compare(password, user.password);
-    if(!isValid){
-        throw new AppError('Invalid or Missing Fields', 400);
-    }
-    const token = jwt.sign(
-        {id: user.id, email: user.email},
-        process.env.JWT_SECRET,
-        {expiresIn: process.env.JWT_EXPIRES_IN}
-    );
-    
-    const refreshToken = crypto.randomBytes(32).toString('base64');
-    const refreshTokenHash = hashRefreshToken(refreshToken);
-    const expiresAt = new Date(Date.now() + ms(process.env.REFRESH_TOKEN_EXPIRES_IN));
 
-    // save this refreshTokenHash in the db (users table - add a new column 'refresh_token')
-    // I am saving refresh token in a dedicated refresh_tokens table (logging out from one device doesn't automatically logges out user from other devoces)
-    
-    await refreshTokenRepository.createRefreshToken(user.id, refreshTokenHash, expiresAt);
-    return {
-        token,
-        refreshToken,
-        user: {
-            id: user.id,
-            username: user.username,
-            email: user.email
-        }
+    if(!user || !user.password){
+        throw new AppError('Invalid or Missing Fields', 401);
     }
+
+    const isValid = await bcrypt.compare(password, user.password);
+
+    if(!isValid){
+        throw new AppError('Invalid or Missing Fields', 401);
+    }
+
+    return await issueSession(user);
 }
 
 const logout = async(refreshToken) => {
@@ -206,6 +211,7 @@ const resetPassword = async(token, newPassword) => {
     }
 }
 module.exports = {
+    issueSession,
     getCurrentUser,
     signUpUser,
     loginUser,
