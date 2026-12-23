@@ -1,6 +1,10 @@
 const crypto = require('crypto');
+const pool = require('../../config/db');
 const googleProvider = require('./providers/google.provider');
+const userRepository = require('../user/user.repository');
+const oauthRepository = require('./oauth.repository');
 const AppError = require('../../shared/errors/AppError');
+const { issueSession } = require('../user/user.service');
 
 const startGoogleAuth = async (session) => {
 
@@ -85,9 +89,148 @@ const verifyGoogleIdToken = async ( { idToken, expectedNonce}) => {
     };
 }
 
+// users table require a unique username, google authentication doesn't gaurantee that google display name is unique
+const generateGoogleUsername = () => {
+    return `google_${crypto.randomBytes(8).toString('hex')}`;
+}
+
+const resolveGoogleUser = async (googleProfile) => {
+
+    // 1. check whether this identity exists in user_identities table
+    
+    const existingIdentity = await oauthRepository.findIdentity('google', googleProfile.providerUserId);
+    if(existingIdentity){
+        return {
+            user: existingIdentity,
+            isNewUser: false
+        }
+    }
+
+    // 2. start a transaction for new identity registration
+    
+    const client = await pool.connect();
+
+    try {
+        await client.query('BEGIN');
+
+        // recheck identity inside transaction(another request might have registered it meanwhile)
+        const identity = await oauthRepository.findIdentity(
+            'google',
+            googleProfile.providerUserId,
+            client
+        );
+        if(identity){
+            await client.query('COMMIT');
+            return {
+                user: identity,
+                isNewUser: false
+            };
+        }
+
+        // 3. check if the email already belongs to an existing bd user
+        
+        const existingUser = await userRepository.findUserByEmail(googleProfile.email, client);
+        if(existingUser){
+            const error = new Error('ACCOUNT_LINKING REQUIRED');
+            error.code = 'ACCOUNT_LINKING_REQUIRED';
+            throw error
+        }
+
+        // 4. Create Bhagdaud user
+        const username = generateGoogleUsername();
+        const newUser = await userRepository.createUser(
+            username,
+            googleProfile.email,
+            null,
+            client
+        );
+
+        // 5. Associate Google identity with Bhagdaud user
+        await oauthRepository.createIdentity(
+            newUser.id,
+            'google',
+            googleProfile.providerUserId,
+            googleProfile.email,
+            client
+        );
+
+        // 6. Commit transaction
+        await client.query('COMMIT');
+
+        return {
+            user: newUser,
+            isNewUser: true
+        };
+    } catch(error){
+        await client.query('ROLLBACK');
+        throw error;
+    } finally {
+        client.release();
+    }
+};
+
+const generateAuthCode = async (userId) => {
+    const code = crypto.randomBytes(32).toString('base64url');
+    const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+    const expiresAt = new Date( Date.now() + 60*1000);
+    await oauthRepository.createAuthCode(userId, codeHash, expiresAt);
+
+    return code;
+}
+
+const exchangeAuthCode = async (code) => {
+    const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+
+    const client = await pool.connect();
+
+    try {
+        await client.query('BEGIN');
+
+        const getAuthCodeForUpdate = await oauthRepository.findAuthCodeForUpdate(codeHash, client);
+        console.log('AuthCode Object: ', getAuthCodeForUpdate);
+        // getAuthCodeForUpdates object has user_id, expires_at and consumed_at
+        // Validate the auth code
+        if(!getAuthCodeForUpdate || getAuthCodeForUpdate.consumed_at || new Date(getAuthCodeForUpdate.expires_at).getTime() <= Date.now()){
+            const error = new Error('Missing or Invalid code');
+            error.code = 'MISSING_OR_INVALID_CODE';
+            throw error;
+        }
+
+        const consumed = await oauthRepository.consumeAuthCode(codeHash, client);
+        if(!consumed){
+            const error = new Error('Missing or Invalid code');
+            error.code = 'MISSING_OR_INVALID_CODE';
+            throw error;
+        }
+
+        // Retreive bhagdaud user
+        const userId = consumed.user_id;
+        const user = await userRepository.findUserById(userId, client);
+
+        if(!user){
+            throw new Error('User not found');
+        }
+        // issue bhagdaud session
+        const session = await issueSession(user, client);
+
+        await client.query('COMMIT');
+
+        return session;
+
+    } catch(error){
+        await client.query('ROLLBACK');
+        throw error
+    } finally{
+        client.release();
+    }
+}
+
 module.exports = {
     startGoogleAuth,
     validateGoogleOAuthState,
     exchangeGoogleCode,
-    verifyGoogleIdToken
+    verifyGoogleIdToken,
+    resolveGoogleUser,
+    generateAuthCode,
+    exchangeAuthCode
 };

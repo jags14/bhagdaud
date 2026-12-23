@@ -7,9 +7,9 @@ const findIdentity = async (provider, providerUserId, db = pool) => {
             ui.id AS identity_id,
             ui.provider,
             ui.provider_user_id,
-            u.id AS user_id,
+            u.id,
             u.username,
-            u.email,
+            u.email
         FROM user_identities ui
         JOIN users u ON ui.user_id = u.id
         WHERE ui.provider = $1
@@ -35,7 +35,53 @@ const createIdentity = async (userId, provider, providerUserId, email, db = pool
     return result.rows[0];
 }
 
+const createAuthCode = async (userId, codeHash, expiresAt, db = pool) => {
+
+    const result = await db.query(
+        `INSERT INTO auth_codes
+            (user_id, code_hash, expires_at)
+        VALUES ($1, $2, $3)
+        RETURNING *
+        `,
+        [userId, codeHash, expiresAt]
+    );
+
+    return result.rows[0];
+}
+
+const findAuthCodeForUpdate = async (codeHash, db = pool) => {
+    
+    const result = await db.query(
+        `SELECT user_id, expires_at, consumed_at 
+        FROM auth_codes
+        WHERE code_hash = $1
+        FOR UPDATE
+        `,
+        [codeHash]
+    );
+
+    return result.rows[0];
+}
+
+const consumeAuthCode = async (codeHash, db=pool) => {
+    const result = await db.query(
+        `UPDATE auth_codes
+        SET consumed_at = CURRENT_TIMESTAMP
+        WHERE code_hash = $1
+            AND consumed_at IS NULL
+            AND expires_at > CURRENT_TIMESTAMP
+        RETURNING *
+        `,
+        [codeHash]
+    );
+
+    return result.rows[0];
+}
+
 module.exports = {
     findIdentity,
-    createIdentity
+    createIdentity,
+    createAuthCode,
+    findAuthCodeForUpdate,
+    consumeAuthCode
 }

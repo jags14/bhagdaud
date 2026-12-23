@@ -1,5 +1,6 @@
 const { resolveContent } = require('nodemailer/lib/shared');
 const oauthService = require('./oauth.service');
+const issueSession = require('../user/user.service');
 
 const googleLogin = async (req, res) => {
     const authorizationUrl = await oauthService.startGoogleAuth(req.session);
@@ -54,8 +55,32 @@ const googleCallback = async (req, res) => {
         hasName: !!googleProfile.name
     });
 
-    return res.status(200).send('Google identity verified successfully');
+    // Todo - Extract sub, email, email_verified, and profile information
+    // Find the corresponding identity in user_identities
+    // if it exists, retrieve the associated bhagdaud user
+    // otherwise, create a new BG user & Google Identity
+    // Issue BD access JWT & refresh tokens using existing authentication service
+    
+    const {user, isNewUser} = await oauthService.resolveGoogleUser(googleProfile);
+    console.log('Bhagdaud user resolved', {
+        userId: user.id,
+        user: user,
+        isNewUser
+    });
+
+    // generate one time auth code
+    const authCode = await oauthService.generateAuthCode(user.id);
+    // redirect browser to React
+    return res.redirect(`${process.env.FRONTEND_URL}/auth/callback?code=${encodeURIComponent(authCode)}`);
+
+    // issue bhagdaud's own session
+    // const session = await issueSession.issueSession(user);
+    // console.log('Bhagdaud session created');
+    // console.log('session:', session);
+    
+    // return res.status(200).send('Google identity verified successfully');
 }
+
 
 module.exports = {
     googleLogin,
