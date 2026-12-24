@@ -5,5 +5,6 @@ const catchAsync = require('../../shared/utils/asyncHandler');
 
 router.get('/google', catchAsync(oauthController.googleLogin));
 router.get('/google/callback', catchAsync(oauthController.googleCallback));
+router.post('/exchange', catchAsync(oauthController.exchangeCode));
 
 module.exports = router;

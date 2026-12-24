@@ -172,7 +172,7 @@ const resolveGoogleUser = async (googleProfile) => {
 const generateAuthCode = async (userId) => {
     const code = crypto.randomBytes(32).toString('base64url');
     const codeHash = crypto.createHash('sha256').update(code).digest('hex');
-    const expiresAt = new Date( Date.now() + 60*1000);
+    const expiresAt = new Date( Date.now() + 5*60*1000);
     await oauthRepository.createAuthCode(userId, codeHash, expiresAt);
 
     return code;

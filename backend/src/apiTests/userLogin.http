@@ -17,10 +17,11 @@ Content-Type: application/json
 
 ### user logout api
 POST http://localhost:3000/api/users/logout HTTP/1.1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NywiZW1haWwiOiJ0aGVvcmVtamFnc0BnbWFpbC5jb20iLCJpYXQiOjE3OTcyMzU1OTUsImV4cCI6MTc5NzIzNjQ5NX0.LIlygCh9IoDB_F8Wc-f2RkhpvgMm6YUYSyOXXxs1fdQ
 Content-Type: application/json
 
 {
-    "refreshToken": "23GPmh3sBqWNQ6HIa0Cygp/Uj7wnZRpTdN264u7XcSk="
+    "refreshToken": "MN+iYCYXcT4HbVZUDFqJcLHKdGrn0IAjudnHTHIs+9U="
 }
 
 ### Get current user
@@ -40,3 +41,11 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwiZW1haWwiO
 ### google oauth apis
 GET http://localhost:3000/auth/google HTTP/1.1
 Content-Type: application/json
+
+### test authorization code validity
+POST http://localhost:3000/auth/exchange
+Content-Type: application/json
+
+{
+    "code": "vLjTnMgXYU08TnFNZGrdT9wm3YWaKq3589qse9oFZYM"
+}
