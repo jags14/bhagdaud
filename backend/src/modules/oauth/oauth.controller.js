@@ -62,6 +62,7 @@ const googleCallback = async (req, res) => {
     // Issue BD access JWT & refresh tokens using existing authentication service
     
     const {user, isNewUser} = await oauthService.resolveGoogleUser(googleProfile);
+
     console.log('Bhagdaud user resolved', {
         userId: user.id,
         user: user,
@@ -70,6 +71,8 @@ const googleCallback = async (req, res) => {
 
     // generate one time auth code
     const authCode = await oauthService.generateAuthCode(user.id);
+    console.log('code: ', authCode);
+    console.log(`redirecting the browser`);
     // redirect browser to React
     return res.redirect(`${process.env.FRONTEND_URL}/auth/callback?code=${encodeURIComponent(authCode)}`);
 
@@ -81,8 +84,32 @@ const googleCallback = async (req, res) => {
     // return res.status(200).send('Google identity verified successfully');
 }
 
+const exchangeCode = async (req, res) => {
+    // browser will make an http post request to send code(in the req.body) back to backend for code exchange
+    // backend will verify and exchange the code, and issue a new session (tokens)
+    const { code } = req.body;
+    
+    if(!code || typeof code !== 'string'){
+        return res.status(400).json({
+            success: false,
+            message: "Authorization code is required"
+        });
+    }
+
+    const session = await oauthService.exchangeAuthCode(code);
+
+    return res
+        .status(200)
+        .set('Cache-Control', 'no-store')
+        .set('Prisma', 'no-cache')
+        .json({
+            success: true,
+            data: session
+        });
+}
 
 module.exports = {
     googleLogin,
-    googleCallback
+    googleCallback,
+    exchangeCode
 };
